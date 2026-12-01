@@ -2,6 +2,8 @@ name: Build Ostath Mohammed APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
 
 permissions:
   contents: write
@@ -10,10 +12,10 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -24,28 +26,27 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Set up Android
+      - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:   { packages: '' }
 
-      - name: Install SDK
+      - name: Install Android SDK packages
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Extract project
-        run: unzip -q "$(ls Ostath-Mohammed-Android-Project*.zip | head -n 1)"
+      - name: Extract updated project
+        run: unzip -oq "Ostath-Mohammed-Project-v12-ready.zip"
 
       - name: Build APK
         run: gradle -p ostath-mohammed-android assembleDebug
 
-      - name: Save APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Ostath-Mohammed-APK
+          name: Ostath-Mohammed-APK-v12
           path: ostath-mohammed-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
 
-      - name: Publish Release
+      - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
         with:
-          tag_name: v${{ github.run_number }}
-          name: Ostath Mohammed v${{ github.run_number }}
           files: ostath-mohammed-android/app/build/outputs/apk/debug/app-debug.apk
