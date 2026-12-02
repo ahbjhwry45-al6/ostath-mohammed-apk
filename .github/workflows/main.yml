@@ -35,6 +35,9 @@ jobs:
       - name: Extract updated project
         run: unzip -oq "Ostath-Mohammed-Project-v12-ready.zip"
 
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
       - name: Apply Darajati page, name and icons
         run: |
           P=ostath-mohammed-android
@@ -76,3 +79,4 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: ostath-mohammed-android/app/build/outputs/apk/debug/app-debug.apk
+
